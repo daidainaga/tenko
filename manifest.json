@@ -1,0 +1,25 @@
+{
+  "name": "🚚点呼アプリ",
+  "short_name": "🚚点呼アプリ",
+  "description": "軽貨物ドライバー向け 30秒点呼＆運転日報アプリ（業務前後点呼・日常点検・お知らせ確認）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#44B9FC",
+  "theme_color": "#1E6BD6",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

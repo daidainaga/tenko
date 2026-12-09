@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🚚点呼アプリ</title>
+  <meta name="description" content="軽貨物ドライバー向け 30秒点呼＆運転日報アプリ">
+  <meta name="theme-color" content="#1E6BD6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="🚚点呼アプリ">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root {
+      --primary: #1E6BD6;
+      --primary-dark: #1552A8;
+      --primary-light: #EBF3FF;
+      --green: #16A34A;
+      --green-dark: #117D39;
+      --green-light: #ECFDF5;
+      --danger: #DC2626;
+      --danger-light: #FEF2F2;
+      --warn: #D97706;
+      --warn-light: #FFFBEB;
+      --bg: #F3F6FA;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --sub: #6B7280;
+      --border: #D1D5DB;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px 32px;
+    }
+    /* Install Guide Banners */
+    .guide-banner {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .guide-banner.line-warn {
+      background: #FEF2F2;
+      border: 2px solid #DC2626;
+      color: #991B1B;
+    }
+    .guide-banner.android-install {
+      background: #EFF6FF;
+      border: 2px solid #1E6BD6;
+      color: #1E3A8A;
+    }
+    .guide-banner.ios-install {
+      background: #F0F9FF;
+      border: 2px solid #0284C7;
+      color: #0C4A6E;
+    }
+    .guide-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: rgba(0,0,0,0.08);
+      border: none;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-size: 15px;
+      cursor: pointer;
+      color: inherit;
+      font-weight: bold;
+    }
+    .btn-install-now {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px;
+      background: #1E6BD6;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    /* Header */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 6px 2px;
+    }
+    .app-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-mini-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.2;
+    }
+    .company-sub {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+    .date-badge {
+      background: #DBEAFE;
+      color: #1E40AF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    /* Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid #E5E7EB;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #1F2937;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--sub);
+      margin: -2px 0 8px;
+    }
+    select, input[type="text"], input[type="number"], input[type="datetime-local"], textarea {
+      width: 100%;
+      padding: 13px 12px;
+      font-size: 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      appearance: auto;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #FAFCFF;
+    }
+    /* Notices Section */
+    .notice-section {
+      background: #FFFFFF;
+      border: 2px solid #93C5FD;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .notice-header {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1E40AF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .notice-item {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .notice-item:last-child { margin-bottom: 0; }
+    .notice-item.normal {
+      background: #EFF6FF;
+      border-left: 5px solid #2563EB;
+    }
+    .notice-item.important {
+      background: #FEF2F2;
+      border-left: 5px solid #DC2626;
+    }
+    .notice-item-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .badge-red { background: #DC2626; }
+    .badge-blue { background: #2563EB; }
+    .badge-green { background: #16A34A; }
+    .notice-body {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #374151;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+    .notice-date {
+      font-size: 11px;
+      color: #6B7280;
+      margin-top: 4px;
+    }
+    /* Pending Alert Bar */
+    .pending-bar {
+      background: #FFF7ED;
+      border: 2px solid #F97316;
+      color: #9A3412;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Main Action Buttons */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .big-btn {
+      width: 100%;
+      padding: 20px 16px;
+      border: none;
+      border-radius: 16px;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      transition: transform 0.08s;
+      text-align: left;
+    }
+    .big-btn:active { transform: scale(0.98); }
+    .big-btn.morning {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      color: #fff;
+    }
+    .big-btn.evening {
+      background: linear-gradient(135deg, #16A34A, #15803D);
+      color: #fff;
+    }
+    .big-btn-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+    .unclosed-pill {
+      background: #DC2626;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      white-space: nowrap;
+    }
+    /* Form Screen */
+    .screen-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 17px;
+    }
+    .screen-bar.morning { background: #DBEAFE; color: #1E3A8A; border: 2px solid #93C5FD; }
+    .screen-bar.evening { background: #DCFCE7; color: #14532D; border: 2px solid #86EFAC; }
+    .btn-back {
+      background: #fff;
+      border: 1px solid #9CA3AF;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+    }
+    /* Radio Option Cards */
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .radio-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 12px;
+      border: 2px solid #D1D5DB;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      background: #fff;
+      transition: all 0.1s;
+    }
+    .radio-opt input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+    }
+    .radio-opt.selected-ok {
+      border-color: #16A34A;
+      background: #F0FDF4;
+      color: #14532D;
+    }
+    .radio-opt.selected-blue {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      color: #1E3A8A;
+    }
+    .radio-opt.selected-ng {
+      border-color: #DC2626;
+      background: #FEF2F2;
+      color: #991B1B;
+    }
+    .check5-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .check5-box ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+    .emergency-alert {
+      background: #DC2626;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    }
+    .dist-preview {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #6EE7B7;
+    }
+    .dist-preview.error {
+      background: #FEF2F2;
+      color: #991B1B;
+      border-color: #FCA5A5;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+      margin-top: 6px;
+    }
+    .submit-btn.morning { background: linear-gradient(135deg, #2563EB, #1D4ED8); }
+    .submit-btn.evening { background: linear-gradient(135deg, #16A34A, #15803D); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    /* Completion Screens */
+    .done-screen {
+      border-radius: 18px;
+      padding: 32px 20px;
+      text-align: center;
+      color: #fff;
+      margin-top: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .done-screen.morning { background: linear-gradient(160deg, #2563EB, #1E40AF); }
+    .done-screen.evening { background: linear-gradient(160deg, #16A34A, #166534); }
+    .done-icon { font-size: 54px; margin-bottom: 10px; }
+    .done-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+    .done-msg { font-size: 16px; font-weight: 700; line-height: 1.6; margin-bottom: 20px; }
+    .done-summary {
+      background: rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+    .done-btn {
+      background: #fff;
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 800;
+      width: 100%;
+      cursor: pointer;
+    }
+    /* Important Notice Modal Popup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      animation: popIn 0.18s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-head {
+      background: #DC2626;
+      color: #fff;
+      padding: 16px 18px;
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-content {
+      padding: 18px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .modal-notice-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #111827;
+      margin: 0 0 10px;
+    }
+    .modal-notice-body {
+      font-size: 15px;
+      color: #1F2937;
+      white-space: pre-wrap;
+      line-height: 1.65;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .modal-foot {
+      padding: 14px 18px 18px;
+      background: #F9FAFB;
+      border-top: 1px solid #E5E7EB;
+    }
+    .modal-confirm-btn {
+      width: 100%;
+      padding: 16px;
+      background: #DC2626;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    /* Loading & Utility */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9000;
+      font-weight: 700;
+      color: #1E40AF;
+      gap: 12px;
+    }
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 5px solid #DBEAFE;
+      border-top-color: #1E6BD6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+    .footer-tools {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      text-decoration: underline;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText">読み込み中...</div>
+  </div>
+
+  <!-- Important Notice Modal -->
+  <div id="noticeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>📢 重要なお知らせ（確認必須）</span>
+      </div>
+      <div class="modal-content">
+        <div id="modalNoticeDate" class="hint" style="margin-bottom:4px;"></div>
+        <h3 id="modalNoticeTitle" class="modal-notice-title"></h3>
+        <div id="modalNoticeBody" class="modal-notice-body"></div>
+        <div class="hint" style="margin-top:10px; margin-bottom:0;">
+          ※「確認しました」を押すと確認記録が管理台帳へ送信され、次回からはトップ画面のお知らせ欄に表示されます。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="modalConfirmBtn" class="modal-confirm-btn" type="button">✅ 内容を確認しました</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Install / Browser Guide Banner -->
+    <div id="installGuide" class="guide-banner hidden"></div>
+
+    <!-- Header -->
+    <div class="app-header">
+      <div class="app-title-wrap">
+        <img src="./icon-192.png" alt="点呼アプリ" class="app-mini-icon">
+        <div>
+          <div class="app-title">点呼＆運転日報アプリ</div>
+          <div id="companyNameLabel" class="company-sub">法改正対応・30秒完結</div>
+        </div>
+      </div>
+      <div id="todayBadge" class="date-badge"></div>
+    </div>
+
+    <!-- Setup Screen (only shown if no company GAS URL is linked yet) -->
+    <div id="screenSetup" class="card hidden">
+      <h2 class="card-title">🔗 会社の点呼台帳と接続</h2>
+      <p style="font-size:14px; margin-top:0;">
+        管理者から配布された<strong>QRコード</strong>をスマホのカメラで読み取って開いてください。<br>
+        URLを直接お持ちの場合は、下に貼り付けて「接続する」を押してください。
+      </p>
+      <label class="label" for="manualUrlInput">アプリURL または 会社ID</label>
+      <input type="text" id="manualUrlInput" placeholder="https://script.google.com/macros/s/...">
+      <button id="manualConnectBtn" class="submit-btn morning" style="margin-top:12px;" type="button">接続する</button>
+    </div>
+
+    <!-- TOP SCREEN -->
+    <div id="screenTop" class="hidden">
+      <!-- Notices Box -->
+      <div id="noticesBox" class="notice-section hidden">
+        <div class="notice-header">
+          <span>📢 安全・品質共有のお知らせ</span>
+          <span id="noticeCountBadge" class="badge badge-blue"></span>
+        </div>
+        <div id="noticesList"></div>
+      </div>
+
+      <!-- Pending Alert -->
+      <div id="pendingAlertBar" class="pending-bar hidden">
+        <span>⚠️</span>
+        <span id="pendingAlertText"></span>
+      </div>
+
+      <!-- Driver & Course Selection -->
+      <div class="card">
+        <div style="margin-bottom:14px;">
+          <label class="label" for="driverSelect">1. ドライバー氏名・車両ナンバー</label>
+          <select id="driverSelect"></select>
+          <div class="hint">※一度選ぶとスマホが自動で記憶します</div>
+        </div>
+        <div>
+          <label class="label" for="courseSelect">2. 本日の稼働コース</label>
+          <select id="courseSelect"></select>
+          <div class="hint">※サポート担当の方はその都度コースを選んでください</div>
+        </div>
+      </div>
+
+      <!-- Main Morning / Evening Buttons -->
+      <div class="action-grid">
+        <button id="goMorningBtn" class="big-btn morning" type="button">
+          <div>
+            ☀️ 業務前点呼（朝・出発前）
+            <span class="big-btn-sub">アルコール・体調・日常点検・開始メーター</span>
+          </div>
+          <span style="font-size:24px;">›</span>
+        </button>
+
+        <button id="goEveningBtn" class="big-btn evening" type="button">
+          <div>
+            🌙 業務後点呼＆運転日報（夜）
+            <span class="big-btn-sub">業務後アルコール・終了メーター・休憩・待機</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="unclosedBadge" class="unclosed-pill hidden"></span>
+            <span style="font-size:24px;">›</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="footer-tools">
+        <button id="reloadDataBtn" class="link-btn" type="button">🔄 マスタ・お知らせを最新に更新</button>
+        <span id="adminContactFooter" style="display:block; margin-top:4px;"></span>
+      </div>
+    </div>
+
+    <!-- MORNING SCREEN -->
+    <div id="screenMorning" class="hidden">
+      <div class="screen-bar morning">
+        <span>☀️ 業務前点呼（出発前）</span>
+        <button class="btn-back" data-back type="button">← 戻る</button>
+      </div>
+
+      <div id="morningEmergencyBox" class="emergency-alert hidden">
+        ⚠️ 異常がある場合（特にアルコール検知）は、配達を行わず必ず本部等、該当連絡先に連絡を入れて指示を仰いでください！
+      </div>
+
+      <div class="card">
+        <div class="hint" id="morningMetaInfo" style="margin-bottom:0; font-weight:700; color:#1E40AF;"></div>
+      </div>
+
+      <div class="card">
+        <label class="label">点呼方法</label>
+        <div class="radio-group" data-radio-name="mMethod">
+          <label class="radio-opt selected-blue">
+            <input type="radio" name="mMethod" value="自ら確認（一人親方）" checked>
+            <span>自ら確認（一人親方）</span>
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="mMethod" value="対面点呼">
+            <span>対面点呼</span>
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="mMethod" value="IT・電話点呼">
+            <span>IT・電話点呼</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="label">酒気帯び（目視）＆ 朝アルコール検知器</label>
+        <div class="radio-group" data-radio-name="mAlcohol">
+          <label class="radio-opt selected-ok">
+            <input type="radio" name="mAlcohol" value="検知器使用：0.00mg/L（酒気帯びなし）" checked>
+            <span>✅ 検知器使用：0.00mg/L（異常なし）</span>
+          </label>
+          <label class="radio-opt" data-ng="true">
+            <input type="radio" name="mAlcohol" value="検知器使用：反応あり">
+            <span>🚨 検知器使用：反応あり（運行中止）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="label">体調・睡眠の状況</label>
+        <div class="radio-group" data-radio-name="mHealth">
+          <label class="radio-opt selected-ok">
+            <input type="radio" name="mHealth" value="体調良好・睡眠十分" checked>
+            <span>✅ 体調良好・睡眠十分</span>
+          </label>
+          <label class="radio-opt" data-ng="true">
+            <input type="radio" name="mHealth" value="要注意（疲労・睡眠不足・体調不良）">
+            <span>🚨 要注意（疲労・睡眠不足・体調不良）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="label">日常点検（5大項目）</label>
+        <div class="check5-box">
+          <strong>乗車前に車の周りを1周して目視確認：</strong>
+          <ul>
+            <li>① 灯火類（ライト・ウインカー・ブレーキ灯）</li>
+            <li>② タイヤ（空気圧・亀裂・損傷・溝）</li>
+            <li>③ ブレーキ（踏み代・効き・駐車ブレーキ）</li>
+            <li>④ エンジン・下回り（異音・オイル漏れなし）</li>
+            <li>⑤ ミラー・ワイパー・ウォッシャー液</li>
+          </ul>
+        </div>
+        <div class="radio-group" data-radio-name="mInspect">
+          <label class="radio-opt selected-ok">
+            <input type="radio" name="mInspect" value="日常点検（上記5項目）実施：すべて異常なし" checked>
+            <span>✅ 上記5項目を実施：すべて異常なし</span>
+          </label>
+          <label class="radio-opt" data-ng="true">
+            <input type="radio" name="mInspect" value="要整備・異常箇所あり（下の特記事項へ）">
+            <span>🚨 要整備・異常箇所あり（特記事項へ記入）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="label" for="mOdoInput">開始時オドメーター（走行距離計・km）</label>
+        <div id="mOdoHint" class="hint">半角数字で入力してください</div>
+        <input type="text" inputmode="numeric" id="mOdoInput" placeholder="例：189322">
+      </div>
+
+      <div class="card">
+        <label class="label" for="mNoteInput">特記事項（異常・代車ナンバー等があれば）</label>
+        <textarea id="mNoteInput" rows="2" placeholder="特になければ空欄でOK"></textarea>
+      </div>
+
+      <button id="submitMorningBtn" class="submit-btn morning" type="button">☀️ 業務前点呼を送信して出発！</button>
+    </div>
+
+    <!-- EVENING SCREEN -->
+    <div id="screenEvening" class="hidden">
+      <div class="screen-bar evening">
+        <span>🌙 業務後点呼＆運転日報</span>
+        <button class="btn-back" data-back type="button">← 戻る</button>
+      </div>
+
+      <div id="eveningEmergencyBox" class="emergency-alert hidden">
+        ⚠️ 業務後の異常（アルコール反応・事故・トラブル等）がある場合は、速やかに本部等へ連絡してください！
+      </div>
+
+      <div class="card">
+        <label class="label" for="eTargetSelect">どの稼働日の終了報告ですか？ <span class="badge badge-red">自動絞込</span></label>
+        <div class="hint">あなたの「終了未入力」の稼働日だけが表示されます。</div>
+        <select id="eTargetSelect"></select>
+      </div>
+
+      <div class="card">
+        <label class="label" for="eEndTimeInput">実際の業務終了日時（今すぐ終了なら空欄でOK）</label>
+        <div class="hint">※翌朝にまとめて入力する場合のみ、実際に終わった日時を指定してください。</div>
+        <input type="datetime-local" id="eEndTimeInput">
+      </div>
+
+      <div class="card">
+        <label class="label">業務後：酒気帯びの有無＆アルコール検知器</label>
+        <div class="radio-group" data-radio-name="eAlcohol">
+          <label class="radio-opt selected-ok">
+            <input type="radio" name="eAlcohol" value="検知器使用：0.00mg/L（酒気帯びなし）" checked>
+            <span>✅ 検知器使用：0.00mg/L（酒気帯びなし）</span>
+          </label>
+          <label class="radio-opt" data-ng="true">
+            <input type="radio" name="eAlcohol" value="検知器使用：反応あり">
+            <span>🚨 検知器使用：反応あり</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="label">自動車・道路及び運行の状況</label>
+        <div class="radio-group" data-radio-name="eRoad">
+          <label class="radio-opt selected-ok">
+            <input type="radio" name="eRoad" value="異常なし（安全運転完了）" checked>
+            <span>✅ 異常なし（安全運転完了）</span>
+          </label>
+          <label class="radio-opt" data-ng="true">
+            <input type="radio" name="eRoad" value="特記事項あり（下の特記事項へ）">
+            <span>🚨 特記事項あり（ヒヤリハット・車両異音等）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="label" for="eOdoInput">終了時オドメーター（走行距離計・km）</label>
+        <div id="eOdoHint" class="hint">半角数字で入力すると本日の走行距離が自動計算されます</div>
+        <input type="text" inputmode="numeric" id="eOdoInput" placeholder="例：189450">
+        <div id="eDistPreview" class="dist-preview hidden"></div>
+      </div>
+
+      <div class="card">
+        <label class="label" for="eBreakSelect">休憩時間・場所</label>
+        <select id="eBreakSelect">
+          <option value="合計1時間（コース内・車内）">合計1時間（コース内・車内）</option>
+          <option value="合計1時間（自宅など）">合計1時間（自宅など）</option>
+          <option value="45分（コース内・車内）">45分（コース内・車内）</option>
+          <option value="その他（特記事項へ）">その他（特記事項へ）</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <label class="label">荷主都合による30分以上の待機・荷役</label>
+        <div class="radio-group" data-radio-name="eWait">
+          <label class="radio-opt selected-ok">
+            <input type="radio" name="eWait" value="なし" checked>
+            <span>✅ なし</span>
+          </label>
+          <label class="radio-opt" data-ng="true">
+            <input type="radio" name="eWait" value="あり（特記事項へ詳細記入）">
+            <span>⚠️ あり（30分以上待機・特記事項へ記入）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="label" for="eNoteInput">特記事項（待機詳細・連絡事項など）</label>
+        <textarea id="eNoteInput" rows="2" placeholder="特になければ空欄でOK"></textarea>
+      </div>
+
+      <button id="submitEveningBtn" class="submit-btn evening" type="button">🌙 業務後点呼＆日報を送信して終了！</button>
+    </div>
+
+    <!-- DONE SCREEN -->
+    <div id="screenDone" class="hidden">
+      <div id="doneBox" class="done-screen morning">
+        <div id="doneIcon" class="done-icon">☀️</div>
+        <div id="doneTitle" class="done-title"></div>
+        <div id="doneMsg" class="done-msg"></div>
+        <div id="doneSummary" class="done-summary"></div>
+        <button id="doneBackTopBtn" class="done-btn" type="button">トップ画面へ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== State =====
+    const STATE = {
+      gasUrl: '',
+      companyKey: 'default',
+      companyName: '',
+      adminContact: '',
+      drivers: [],      // [{name, plate}]
+      courses: [],      // [string]
+      notices: [],      // [{id, priority, title, body, date}]
+      pending: [],      // [{row, date, name, course, startOdo, startTime}]
+      lastOdoMap: {},   // {driverName: number}
+      deferredPrompt: null,
+      modalQueue: [],
+      currentModalNotice: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // ===== Helpers =====
+    function toHalfDigits(str) {
+      return String(str || '')
+        .replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[^0-9]/g, '');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function extractGasUrl(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      const match = trimmed.match(/\/macros\/s\/([A-Za-z0-9_-]+)/);
+      if (match) {
+        return 'https://script.google.com/macros/s/' + match[1] + '/exec';
+      }
+      if (/^[A-Za-z0-9_-]{20,}$/.test(trimmed)) {
+        return 'https://script.google.com/macros/s/' + trimmed + '/exec';
+      }
+      if (trimmed.startsWith('https://script.google.com/')) {
+        return trimmed;
+      }
+      return '';
+    }
+
+    function getCompanyKey(gasUrl) {
+      const m = gasUrl.match(/\/macros\/s\/([A-Za-z0-9_-]+)/);
+      return m ? m[1].slice(0, 12) : 'default';
+    }
+
+    function lsKey(suffix) {
+      return 'tenko_v3_' + STATE.companyKey + '_' + suffix;
+    }
+
+    function getReadNoticeIds() {
+      try {
+        return JSON.parse(localStorage.getItem(lsKey('read_notices')) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markNoticeReadLocal(noticeId) {
+      const ids = getReadNoticeIds();
+      if (!ids.includes(noticeId)) {
+        ids.push(noticeId);
+        localStorage.setItem(lsKey('read_notices'), JSON.stringify(ids));
+      }
+    }
+
+    function setLoading(show, text) {
+      $('loadingText').textContent = text || '通信中...';
+      $('loadingOverlay').classList.toggle('hidden', !show);
+    }
+
+    function showScreen(name) {
+      ['screenSetup', 'screenTop', 'screenMorning', 'screenEvening', 'screenDone'].forEach((id) => {
+        $(id).classList.add('hidden');
+      });
+      $(name).classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function updateTodayBadge() {
+      const now = new Date();
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      $('todayBadge').textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日(${days[now.getDay()]})`;
+    }
+
+    // ===== PWA Install Guide =====
+    function initInstallGuide() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) return;
+
+      const ua = navigator.userAgent || '';
+      const isLine = /Line\//i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      const banner = $('installGuide');
+
+      if (isLine) {
+        banner.className = 'guide-banner line-warn';
+        banner.innerHTML = `
+          <strong>⚠️ LINEの中で開いています</strong><br>
+          このままではホーム画面に車アイコンを置けません。<br>
+          ${isIOS
+            ? '画面右下の<strong>「共有マーク（□に↑）」</strong>または<strong>コンパス</strong>から<strong>「Safariで開く」</strong>を押してください。'
+            : '画面右上の<strong>「︙」</strong>から<strong>「Chromeで開く」</strong>（またはデフォルトブラウザ）を押してください。'}
+        `;
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      if (isIOS) {
+        banner.className = 'guide-banner ios-install';
+        banner.innerHTML = `
+          <button class="guide-close" type="button" onclick="this.parentElement.classList.add('hidden')">×</button>
+          <strong>📌 車アイコンをホーム画面に置く方法（iPhone）</strong><br>
+          下の真ん中にある<strong>「□に↑」</strong>マークを押して、<strong>「ホーム画面に追加」</strong>を選ぶと、毎朝1タップで開けます！
+        `;
+        banner.classList.remove('hidden');
+      } else if (isAndroid) {
+        banner.className = 'guide-banner android-install';
+        banner.innerHTML = `
+          <button class="guide-close" type="button" onclick="this.parentElement.classList.add('hidden')">×</button>
+          <strong>📲 「🚚点呼アプリ」をスマホに入れましょう</strong>
+          <div id="androidGuideBody" style="margin-top:4px;">
+            右上の<strong>「︙」</strong>→<strong>「アプリをインストール」</strong>（または「ホーム画面に追加」）を押すと、全アプリ一覧にも残ります！
+          </div>
+          <button id="pwaInstallBtn" class="btn-install-now hidden" type="button">📲 ここを押してアプリをスマホに入れる（1タップ）</button>
+        `;
+        banner.classList.remove('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        STATE.deferredPrompt = e;
+        const btn = $('pwaInstallBtn');
+        const body = $('androidGuideBody');
+        if (btn) {
+          btn.classList.remove('hidden');
+          if (body) body.textContent = '下のボタンを押すだけで、ホーム画面と全アプリ一覧に車アイコンが入ります！';
+          btn.onclick = async () => {
+            if (!STATE.deferredPrompt) return;
+            STATE.deferredPrompt.prompt();
+            const choice = await STATE.deferredPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              banner.classList.add('hidden');
+            }
+            STATE.deferredPrompt = null;
+          };
+        }
+      });
+    }
+
+    // ===== API Communication =====
+    async function fetchInitData() {
+      setLoading(true, '最新のマスタ・お知らせを取得中...');
+      try {
+        const sep = STATE.gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(STATE.gasUrl + sep + 'action=init&t=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'データ取得エラー');
+
+        STATE.companyName = data.companyName || '';
+        STATE.adminContact = data.adminContact || '';
+        STATE.drivers = data.drivers || [];
+        STATE.courses = data.courses || [];
+        STATE.notices = data.notices || [];
+        STATE.pending = data.pending || [];
+        STATE.lastOdoMap = data.lastOdoMap || {};
+
+        renderTopScreen();
+        showScreen('screenTop');
+        checkImportantNotices();
+      } catch (err) {
+        alert('管理台帳との通信に失敗しました。\n電波の良い場所で再読み込みするか、管理者へ確認してください。\n\n詳細: ' + err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function postToGas(payload) {
+      const res = await fetch(STATE.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '送信エラー');
+      return data;
+    }
+
+    // ===== Render Top Screen =====
+    function renderTopScreen() {
+      $('companyNameLabel').textContent = STATE.companyName ? STATE.companyName + ' 専用' : '法改正対応・30秒完結';
+      $('adminContactFooter').textContent = STATE.adminContact ? 'お問い合わせ：' + STATE.adminContact : '';
+
+      // Drivers dropdown
+      const dSel = $('driverSelect');
+      const savedDriver = localStorage.getItem(lsKey('driver')) || '';
+      dSel.innerHTML = '<option value="">▼ 自分の名前を選んでください</option>';
+      STATE.drivers.forEach((d) => {
+        const opt = document.createElement('option');
+        opt.value = d.name;
+        opt.textContent = d.plate ? `${d.name}（${d.plate}）` : d.name;
+        if (d.name === savedDriver) opt.selected = true;
+        dSel.appendChild(opt);
+      });
+
+      // Courses dropdown
+      const cSel = $('courseSelect');
+      const savedCourse = localStorage.getItem(lsKey('course')) || '';
+      cSel.innerHTML = '<option value="">▼ 本日のコースを選んでください</option>';
+      STATE.courses.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        if (c === savedCourse) opt.selected = true;
+        cSel.appendChild(opt);
+      });
+
+      renderNoticesList();
+      updatePendingUI();
+    }
+
+    function renderNoticesList() {
+      const box = $('noticesBox');
+      const list = $('noticesList');
+      if (!STATE.notices.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      $('noticeCountBadge').textContent = STATE.notices.length + '件';
+      list.innerHTML = '';
+
+      STATE.notices.forEach((n) => {
+        const isImp = n.priority === '重要';
+        const div = document.createElement('div');
+        div.className = 'notice-item ' + (isImp ? 'important' : 'normal');
+        div.innerHTML = `
+          <div class="notice-item-head">
+            <span class="badge ${isImp ? 'badge-red' : 'badge-blue'}">${isImp ? '重要' : 'お知らせ'}</span>
+            <span>${escapeHtml(n.title)}</span>
+          </div>
+          <div class="notice-body">${escapeHtml(n.body)}</div>
+          ${n.date ? `<div class="notice-date">掲載日：${escapeHtml(n.date)}</div>` : ''}
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function updatePendingUI() {
+      const driver = $('driverSelect').value;
+      const myPending = STATE.pending.filter((p) => p.name === driver);
+      const bar = $('pendingAlertBar');
+      const badge = $('unclosedBadge');
+
+      if (driver && myPending.length > 0) {
+        const dates = myPending.map((p) => p.date).join('・');
+        $('pendingAlertText').textContent = `終了未入力が ${myPending.length} 件あります（${dates}）`;
+        bar.classList.remove('hidden');
+        badge.textContent = `未終了 ${myPending.length}件`;
+        badge.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ===== Important Notice Popup (Plan A: Local remember + Sheet Read Log) =====
+    function checkImportantNotices() {
+      const driver = $('driverSelect').value;
+      if (!driver) return; // Wait until driver is selected so read log always has real name
+
+      const readIds = getReadNoticeIds();
+      const unreadImportant = STATE.notices.filter(
+        (n) => n.priority === '重要' && !readIds.includes(n.id)
+      );
+      if (!unreadImportant.length) return;
+
+      STATE.modalQueue = unreadImportant;
+      showNextNoticeModal();
+    }
+
+    function showNextNoticeModal() {
+      if (!STATE.modalQueue.length) {
+        $('noticeModal').classList.add('hidden');
+        STATE.currentModalNotice = null;
+        return;
+      }
+      const n = STATE.modalQueue.shift();
+      STATE.currentModalNotice = n;
+      $('modalNoticeDate').textContent = n.date ? '掲載日：' + n.date : '';
+      $('modalNoticeTitle').textContent = n.title;
+      $('modalNoticeBody').textContent = n.body;
+      $('noticeModal').classList.remove('hidden');
+    }
+
+    $('modalConfirmBtn').addEventListener('click', () => {
+      const n = STATE.currentModalNotice;
+      const driver = $('driverSelect').value;
+      if (!n) return;
+
+      // Save locally right away so driver never waits
+      markNoticeReadLocal(n.id);
+      showNextNoticeModal();
+
+      // Send read log to Google Sheets in background
+      postToGas({
+        action: 'readNotice',
+        noticeId: n.id,
+        title: n.title,
+        driverName: driver
+      }).catch((e) => console.warn('Read log background send failed:', e));
+    });
+
+    // ===== Radio Card Highlighting & Emergency Alert =====
+    function setupRadioStyling() {
+      document.querySelectorAll('.radio-group').forEach((group) => {
+        const inputs = group.querySelectorAll('input[type="radio"]');
+        inputs.forEach((inp) => {
+          inp.addEventListener('change', () => {
+            group.querySelectorAll('.radio-opt').forEach((lbl) => {
+              lbl.classList.remove('selected-ok', 'selected-blue', 'selected-ng');
+            });
+            const parent = inp.closest('.radio-opt');
+            if (parent.dataset.ng === 'true') {
+              parent.classList.add('selected-ng');
+            } else if (group.dataset.radioName === 'mMethod') {
+              parent.classList.add('selected-blue');
+            } else {
+              parent.classList.add('selected-ok');
+            }
+            checkEmergencyBanners();
+          });
+        });
+      });
+    }
+
+    function getRadioVal(name) {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : '';
+    }
+
+    function checkEmergencyBanners() {
+      const mNg = ['mAlcohol', 'mHealth', 'mInspect'].some((n) => {
+        const el = document.querySelector(`input[name="${n}"]:checked`);
+        return el && el.closest('.radio-opt').dataset.ng === 'true';
+      });
+      $('morningEmergencyBox').classList.toggle('hidden', !mNg);
+
+      const eNg = ['eAlcohol', 'eRoad'].some((n) => {
+        const el = document.querySelector(`input[name="${n}"]:checked`);
+        return el && el.closest('.radio-opt').dataset.ng === 'true';
+      });
+      $('eveningEmergencyBox').classList.toggle('hidden', !eNg);
+    }
+
+    // ===== Open Morning Screen =====
+    $('goMorningBtn').addEventListener('click', () => {
+      const driver = $('driverSelect').value;
+      const course = $('courseSelect').value;
+      if (!driver) { alert('先に「1. ドライバー氏名」を選んでください。'); return; }
+      if (!course) { alert('先に「2. 本日の稼働コース」を選んでください。'); return; }
+
+      const dObj = STATE.drivers.find((d) => d.name === driver) || { name: driver, plate: '' };
+      $('morningMetaInfo').textContent = `👤 ${dObj.name}${dObj.plate ? '（' + dObj.plate + '）' : ''} ／ 🚚 ${course}`;
+
+      // Reset form defaults
+      ['mMethod', 'mAlcohol', 'mHealth', 'mInspect'].forEach((name) => {
+        const first = document.querySelector(`input[name="${name}"]`);
+        if (first) { first.checked = true; first.dispatchEvent(new Event('change')); }
+      });
+      $('mOdoInput').value = '';
+      $('mNoteInput').value = '';
+
+      const lastOdo = STATE.lastOdoMap[driver];
+      $('mOdoHint').textContent = lastOdo
+        ? `前回の終了メーター：${Number(lastOdo).toLocaleString()} km（半角数字で入力）`
+        : '半角数字で入力してください';
+
+      showScreen('screenMorning');
+    });
+
+    // ===== Submit Morning =====
+    $('submitMorningBtn').addEventListener('click', async () => {
+      const driver = $('driverSelect').value;
+      const course = $('courseSelect').value;
+      const dObj = STATE.drivers.find((d) => d.name === driver) || { name: driver, plate: '' };
+      const startOdoStr = toHalfDigits($('mOdoInput').value);
+
+      if (!startOdoStr) {
+        alert('「開始時オドメーター」を数字で入力してください。');
+        $('mOdoInput').focus();
+        return;
+      }
+
+      const payload = {
+        action: 'morning',
+        driverName: dObj.name,
+        plate: dObj.plate || '車両ナンバー未登録',
+        course: course,
+        method: getRadioVal('mMethod'),
+        alcohol: getRadioVal('mAlcohol'),
+        health: getRadioVal('mHealth'),
+        inspect: getRadioVal('mInspect'),
+        startOdo: Number(startOdoStr),
+        note: $('mNoteInput').value.trim()
+      };
+
+      setLoading(true, '業務前点呼を記録しています...');
+      $('submitMorningBtn').disabled = true;
+      try {
+        const res = await postToGas(payload);
+        $('doneBox').className = 'done-screen morning';
+        $('doneIcon').textContent = '☀️';
+        $('doneTitle').textContent = '業務前点呼が完了しました！';
+        $('doneMsg').innerHTML = 'いってらっしゃいませ！<br>本日もご安全に！';
+        $('doneSummary').innerHTML = `
+          <div><strong>氏名：</strong>${escapeHtml(payload.driverName)}</div>
+          <div><strong>コース：</strong>${escapeHtml(payload.course)}</div>
+          <div><strong>開始時刻：</strong>${escapeHtml(res.timeStr || '')}</div>
+          <div><strong>開始メーター：</strong>${payload.startOdo.toLocaleString()} km</div>
+        `;
+        showScreen('screenDone');
+      } catch (err) {
+        alert('送信に失敗しました。電波を確認してもう一度押してください。\n' + err.message);
+      } finally {
+        $('submitMorningBtn').disabled = false;
+        setLoading(false);
+      }
+    });
+
+    // ===== Open Evening Screen =====
+    $('goEveningBtn').addEventListener('click', () => {
+      const driver = $('driverSelect').value;
+      const course = $('courseSelect').value;
+      if (!driver) { alert('先に「1. ドライバー氏名」を選んでください。'); return; }
+
+      const myPending = STATE.pending.filter((p) => p.name === driver);
+      const tSel = $('eTargetSelect');
+      tSel.innerHTML = '';
+
+      if (myPending.length > 0) {
+        myPending.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = String(p.row);
+          opt.dataset.startOdo = p.startOdo || '';
+          opt.dataset.date = p.date || '';
+          opt.textContent = `${p.date}（${p.course}／開始 ${p.startOdo ? Number(p.startOdo).toLocaleString() + 'km' : '不明'}）`;
+          tSel.appendChild(opt);
+        });
+      } else {
+        const opt = document.createElement('option');
+        opt.value = 'NEW';
+        opt.dataset.startOdo = '';
+        opt.textContent = '朝の点呼データなし（このまま新規記録します）';
+        tSel.appendChild(opt);
+      }
+
+      // Reset form defaults
+      ['eAlcohol', 'eRoad', 'eWait'].forEach((name) => {
+        const first = document.querySelector(`input[name="${name}"]`);
+        if (first) { first.checked = true; first.dispatchEvent(new Event('change')); }
+      });
+      $('eEndTimeInput').value = '';
+      $('eOdoInput').value = '';
+      $('eBreakSelect').selectedIndex = 0;
+      $('eNoteInput').value = '';
+      updateEveningDistancePreview();
+
+      showScreen('screenEvening');
+    });
+
+    function updateEveningDistancePreview() {
+      const tOpt = $('eTargetSelect').selectedOptions[0];
+      const startOdo = tOpt && tOpt.dataset.startOdo ? Number(tOpt.dataset.startOdo) : null;
+      const endStr = toHalfDigits($('eOdoInput').value);
+      const preview = $('eDistPreview');
+      const hint = $('eOdoHint');
+
+      hint.textContent = startOdo
+        ? `朝の開始メーター：${startOdo.toLocaleString()} km（半角数字で入力）`
+        : '半角数字で入力してください';
+
+      if (!endStr || !startOdo) {
+        preview.classList.add('hidden');
+        return;
+      }
+      const diff = Number(endStr) - startOdo;
+      preview.classList.remove('hidden');
+      if (diff < 0) {
+        preview.className = 'dist-preview error';
+        preview.textContent = `⚠️ 開始メーター（${startOdo.toLocaleString()} km）より小さい数字になっています`;
+      } else {
+        preview.className = 'dist-preview';
+        preview.textContent = `🚗 本日の走行距離：${diff.toLocaleString()} km`;
+      }
+    }
+
+    $('eTargetSelect').addEventListener('change', updateEveningDistancePreview);
+    $('eOdoInput').addEventListener('input', updateEveningDistancePreview);
+
+    // ===== Submit Evening =====
+    $('submitEveningBtn').addEventListener('click', async () => {
+      const driver = $('driverSelect').value;
+      const course = $('courseSelect').value || '未選択';
+      const dObj = STATE.drivers.find((d) => d.name === driver) || { name: driver, plate: '' };
+      const endOdoStr = toHalfDigits($('eOdoInput').value);
+
+      if (!endOdoStr) {
+        alert('「終了時オドメーター」を数字で入力してください。');
+        $('eOdoInput').focus();
+        return;
+      }
+
+      const tOpt = $('eTargetSelect').selectedOptions[0];
+      const targetRow = tOpt ? tOpt.value : 'NEW';
+      const startOdo = tOpt && tOpt.dataset.startOdo ? Number(tOpt.dataset.startOdo) : null;
+      const endOdo = Number(endOdoStr);
+
+      if (startOdo && endOdo < startOdo) {
+        if (!confirm(`終了メーター(${endOdo})が開始メーター(${startOdo})より小さいですが、このまま送信しますか？`)) {
+          return;
+        }
+      }
+
+      const payload = {
+        action: 'evening',
+        targetRow: targetRow === 'NEW' ? null : Number(targetRow),
+        driverName: dObj.name,
+        plate: dObj.plate || '車両ナンバー未登録',
+        course: course,
+        customEndTime: $('eEndTimeInput').value || '',
+        alcohol: getRadioVal('eAlcohol'),
+        road: getRadioVal('eRoad'),
+        endOdo: endOdo,
+        breakInfo: $('eBreakSelect').value,
+        wait30: getRadioVal('eWait'),
+        note: $('eNoteInput').value.trim()
+      };
+
+      setLoading(true, '業務後点呼＆日報を記録しています...');
+      $('submitEveningBtn').disabled = true;
+      try {
+        const res = await postToGas(payload);
+        $('doneBox').className = 'done-screen evening';
+        $('doneIcon').textContent = '🌙';
+        $('doneTitle').textContent = '業務後点呼＆日報が完了しました！';
+        $('doneMsg').innerHTML = '本日も無事故での運行、<br>大変お疲れさまでした！';
+        const distLine = (res.distance !== '' && res.distance !== null && res.distance !== undefined)
+          ? `<div><strong>本日の走行距離：</strong>${Number(res.distance).toLocaleString()} km</div>`
+          : '';
+        $('doneSummary').innerHTML = `
+          <div><strong>氏名：</strong>${escapeHtml(payload.driverName)}</div>
+          <div><strong>終了日時：</strong>${escapeHtml(res.timeStr || '')}</div>
+          <div><strong>終了メーター：</strong>${endOdo.toLocaleString()} km</div>
+          ${distLine}
+        `;
+        showScreen('screenDone');
+      } catch (err) {
+        alert('送信に失敗しました。電波を確認してもう一度押してください。\n' + err.message);
+      } finally {
+        $('submitEveningBtn').disabled = false;
+        setLoading(false);
+      }
+    });
+
+    // ===== Navigation & Events =====
+    $('driverSelect').addEventListener('change', () => {
+      const v = $('driverSelect').value;
+      localStorage.setItem(lsKey('driver'), v);
+      updatePendingUI();
+      checkImportantNotices();
+    });
+
+    $('courseSelect').addEventListener('change', () => {
+      localStorage.setItem(lsKey('course'), $('courseSelect').value);
+    });
+
+    document.querySelectorAll('[data-back]').forEach((btn) => {
+      btn.addEventListener('click', () => showScreen('screenTop'));
+    });
+
+    $('doneBackTopBtn').addEventListener('click', () => {
+      fetchInitData();
+    });
+
+    $('reloadDataBtn').addEventListener('click', () => {
+      fetchInitData();
+    });
+
+    $('manualConnectBtn').addEventListener('click', () => {
+      const url = extractGasUrl($('manualUrlInput').value);
+      if (!url) {
+        alert('正しいURLまたは会社IDを入力してください。');
+        return;
+      }
+      STATE.gasUrl = url;
+      STATE.companyKey = getCompanyKey(url);
+      localStorage.setItem('tenko_v3_gas_url', url);
+      fetchInitData();
+    });
+
+    // ===== Boot =====
+    (function boot() {
+      updateTodayBadge();
+      setupRadioStyling();
+      initInstallGuide();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = extractGasUrl(params.get('c') || params.get('api') || params.get('id') || '');
+      const fromStorage = localStorage.getItem('tenko_v3_gas_url') || '';
+
+      if (fromQuery) {
+        STATE.gasUrl = fromQuery;
+        STATE.companyKey = getCompanyKey(fromQuery);
+        localStorage.setItem('tenko_v3_gas_url', fromQuery);
+        fetchInitData();
+      } else if (fromStorage) {
+        STATE.gasUrl = fromStorage;
+        STATE.companyKey = getCompanyKey(fromStorage);
+        fetchInitData();
+      } else {
+        showScreen('screenSetup');
+      }
+    })();
+  </script>
+</body>
+</html>
